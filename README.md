@@ -82,7 +82,3 @@ cd server
 
 ## 글꼴
 앱에 Pretendard 글꼴(SIL Open Font License 1.1)을 넣었다. 라이선스: `android/FONT_LICENSE_Pretendard.txt`
-
-
-## 공개본에서 뺀 것
-실제 피싱 주소 목록(`server/data/blacklist_*.txt`), 학습 데이터, 모델 파일은 넣지 않았다. 모델은 https://huggingface.co/6hzl/kok-canine 에서 받을 수 있고, 목록은 위 4번 방법으로 다시 만든다.
