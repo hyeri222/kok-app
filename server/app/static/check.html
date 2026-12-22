@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KoK 링크 검사</title>
+<meta name="description" content="카카오톡처럼 KoK 앱이 먼저 받을 수 없는 링크를 붙여 넣어 스미싱인지 검사합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 보조 웹: 앱·웹 데모와 같은 색(파란색 메인, 흰 카드) */
+:root{
+  --blue:#1F4FD8;--blue-dark:#163AA6;--blue-soft:#EAF0FF;--ink:#0F1B33;
+  --g700:#344054;--g600:#475467;--g500:#667085;--g400:#98A2B3;--g300:#D0D5DD;--g200:#E4E7EC;--g100:#F2F4F7;--bg:#F3F5F9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:break-word}
+button,textarea,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:12px}
+.ico{display:inline-block;flex:none;vertical-align:middle}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.wrap{max-width:640px;margin:0 auto;padding:28px 16px 48px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.brand b{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.brand span{display:block;font-size:13px;color:var(--g500)}
+h1{font-size:28px;line-height:1.3;letter-spacing:-.6px;font-weight:800;margin-bottom:10px}
+.lead{font-size:17px;line-height:1.6;color:var(--g600);margin-bottom:22px}
+.card{background:#fff;border:1px solid var(--g200);border-radius:20px;padding:20px}
+label.t{display:block;font-size:15px;font-weight:700;color:var(--g700);margin-bottom:8px}
+textarea{width:100%;min-height:132px;resize:vertical;border:1.5px solid var(--g300);border-radius:14px;padding:14px;font-size:17px;line-height:1.5;background:#fff}
+textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #C9D7FF}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;height:56px;border-radius:16px;font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{filter:brightness(1.1)}
+.btn.out{background:#fff;border:1px solid var(--g300);flex:0 0 auto;padding:0 18px}
+.btn[disabled]{opacity:.55;cursor:default}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--g500);margin-top:14px}
+.err{color:#C4320A;font-size:15px;font-weight:600;margin-top:12px;min-height:1px}
+#out{display:grid;gap:12px;margin-top:18px}
+.res{background:#fff;border:1px solid var(--g200);border-radius:20px;overflow:hidden}
+.res .hd{display:flex;gap:12px;align-items:center;padding:18px 20px;background:var(--c-soft)}
+.res .hd .ic{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--c);display:grid;place-items:center;flex:none}
+.res .hd b{display:block;font-size:20px;font-weight:800;color:var(--c)}
+.res .hd small{display:block;font-size:15px;color:var(--g600);margin-top:2px}
+.res .bd{padding:16px 20px 18px}
+.res .url small{display:block;font-size:14px;color:var(--g500);font-weight:600;margin-bottom:3px}
+.res .url b{display:block;font-size:18px;word-break:break-all}
+.res .url div{font-size:14px;color:var(--g600);margin-top:2px}
+.res .dest{margin-top:10px;font-size:15px;color:var(--g600)}
+.res ul{list-style:none;margin-top:14px;display:grid;gap:8px}
+.res li{display:flex;gap:10px;font-size:17px;line-height:1.45}
+.res li::before{content:'';flex:none;width:6px;height:6px;border-radius:3px;background:var(--c);margin-top:10px}
+.res .say{margin-top:14px;font-size:16px;line-height:1.55;color:var(--g700);background:var(--g100);border-radius:12px;padding:12px 14px}
+.rep{margin-top:14px;border-top:1px solid var(--g100);padding-top:12px}
+.rep>button{font-size:15px;color:var(--g600);text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.rep form{display:none;margin-top:6px}
+.rep.open form{display:block}
+.rep p{font-size:15px;line-height:1.5;color:var(--g700);margin-bottom:10px}
+.rep input{width:100%;height:48px;border:1.5px solid var(--g300);border-radius:12px;padding:0 12px;font-size:16px}
+.rep .done{font-size:15px;font-weight:700;color:#067647;margin-top:8px}
+.v-danger{--c:#C4320A;--c-soft:#FEF0EF}.v-caution{--c:#B54708;--c-soft:#FFF4E0}.v-safe{--c:#067647;--c-soft:#ECFDF3}
+.v-official{--c:#1F4FD8;--c-soft:#EAF0FF}.v-unknown{--c:#344054;--c-soft:#F2F4F7}
+.help{margin-top:28px;font-size:15px;line-height:1.7;color:var(--g600)}
+.help b{color:var(--ink)}
+.help a{color:var(--blue);font-weight:700}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><span class="logo" id="logo"></span><div><b>KoK</b><span>스미싱 링크, 콕 집어내다</span></div></div>
+  <h1>링크를 붙여 넣으면<br>열기 전에 검사해 드려요</h1>
+  <p class="lead">카카오톡처럼 KoK 앱이 먼저 받을 수 없는 링크는 여기서 확인하세요. 문자 전체를 붙여 넣어도 링크만 골라 검사합니다.</p>
+
+  <form class="card" id="f">
+    <label class="t" for="txt">문자 내용 또는 링크</label>
+    <textarea id="txt" placeholder="예) [CJ대한통운] 주소지 불일치로 택배 보관 중입니다. 주소 확인: http://..." required></textarea>
+    <div class="row">
+      <button class="btn out" type="button" id="paste">붙여넣기</button>
+      <button class="btn pri" type="submit" id="go">검사하기</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="note" id="privacy"></div>
+  </form>
+
+  <section id="out" aria-live="polite"></section>
+
+  <div class="help">
+    <b>이미 링크를 눌렀다면</b><br>
+    모르는 앱이 설치됐다면 바로 지우고, 입력한 비밀번호는 바꾸세요. 금융 정보를 입력했다면 은행에 지급 정지를 요청하세요.
+    상담은 <a href="tel:118">118</a>(한국인터넷진흥원, 24시간 무료)
+  </div>
+</main>
+<script>
+// ---------- 서버 주소: 이 페이지를 준 서버. 다른 곳(정적 페이지)에서 열면 허깅페이스의 endpoint.txt ----------
+const ENDPOINT_TXT = 'https://huggingface.co/6hzl/kok-canine/resolve/main/endpoint.txt';
+const SELF = /(\.trycloudflare\.com|^localhost|^127\.0\.0\.1|\.hf\.space)$/.test(location.hostname) && !location.hostname.endsWith('static.hf.space');
+let API = SELF ? '' : null;
+async function apiBase(){
+  if (API !== null) return API;
+  try { API = (await (await fetch(ENDPOINT_TXT, {cache:'no-store'})).text()).trim().replace(/\/$/, ''); }
+  catch(e){ API = ''; }
+  return API;
+}
+
+// ---------- 아이콘 (Lucide, ISC 라이선스) ----------
+const ICON = {
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  danger:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  caution:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+  checkCircle:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  eyeOff:'<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/>',
+};
+function icon(name, size=24, sw=2){
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size);
+  s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', sw);
+  s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+  s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = ICON[name]; return s;
+}
+function h(tag, attrs={}, ...kids){
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+document.getElementById('logo').append(icon('shield', 22, 2.2));
+document.getElementById('privacy').append(icon('eyeOff', 18), h('span', {}, '링크 페이지는 열지 않고 주소만 확인해요. 붙여 넣은 문자 내용은 저장하지 않아요.'));
+
+// 화면에 주소를 보여 줄 때 실수로 눌리지 않게
+const defang = u => u.replace(/^http/i, 'hxxp').replace(/\./g, '[.]');
+const hostOf = u => { try { return new URL(u).hostname; } catch(e){ return u; } };
+
+const LOOK = {
+  danger:{title:'위험한 링크예요', say:'열지 마세요. 개인정보·결제 정보를 입력하거나 앱을 설치하면 피해를 입을 수 있어요.', ic:'danger'},
+  caution:{title:'주의가 필요한 링크예요', say:'보낸 사람이 확실하지 않다면 열지 마세요. 열더라도 개인정보는 입력하지 마세요.', ic:'caution'},
+  safe:{title:'위험 신호가 없어요', say:'그래도 문자에서 급하게 돈이나 개인정보를 요구하면 보낸 곳에 직접 전화해 확인하세요.', ic:'checkCircle'},
+  official:{title:'공식 기관·기업 주소예요', say:'공식 주소 목록에 있는 사이트예요.', ic:'shield'},
+  unknown:{title:'확인하지 못했어요', say:'안전한지 알 수 없어요. 아는 사람이 보낸 링크라면 전화로 먼저 확인해 보세요.', ic:'help'},
+};
+
+function reportBox(r, v){
+  // 안전·공식으로 나왔는데 피싱 같으면 '통과', 그 밖은 '잘못 막음'
+  const kind = (v === 'safe' || v === 'official') ? 'too_loose' : 'too_strict';
+  const ask = kind === 'too_loose' ? '피싱 같은데 통과됐나요?' : '안전한 링크인데 잘못 막았나요?';
+  const box = h('div', {class:'rep'});
+  const note = h('input', {type:'text', maxlength:'200', placeholder:'예) 우리 동네 가게 주문 링크예요 (선택)', 'aria-label':'신고 내용(선택)'});
+  const done = h('div', {class:'done', role:'status'});
+  const send = h('button', {class:'btn pri', type:'submit', style:'margin-top:10px;width:100%'}, '신고 보내기');
+  const form = h('form', {onsubmit: async e => {
+    e.preventDefault(); send.disabled = true;
+    try {
+      const res = await fetch((await apiBase()) + '/api/report', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({url:r.input, kind, verdict:v, score:r.score, note:note.value, via:'web'})});
+      const j = await res.json();
+      done.textContent = j.message || j.detail || '신고하지 못했어요.';
+      if (j.ok) { form.style.display = 'none'; box.firstChild.remove(); }
+      else send.disabled = false;
+    } catch(err) { done.textContent = '신고하지 못했어요. 잠시 뒤 다시 해 주세요.'; send.disabled = false; }
+  }},
+    h('p', {}, '이 링크 주소만 검토용으로 보내요. 문자 내용은 보내지 않아요. 검토한 뒤 판정에 반영해요.'),
+    note, send);
+  box.append(h('button', {type:'button', 'aria-expanded':'false', onclick: e => {
+    box.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', box.classList.contains('open'));
+  }}, `판정이 틀렸나요? ${ask}`), form, done);
+  return box;
+}
+
+function card(r){
+  const v = r.source === 'whitelist' ? 'official' : r.verdict;
+  const L = LOOK[v] || LOOK.unknown;
+  const sub = r.score != null && v !== 'official' ? `위험 점수 ${r.score} / 100` : v === 'unknown' ? '목적지를 알 수 없음' : '';
+  const moved = r.final_url && r.final_url !== r.input;
+  return h('article', {class:'res v-' + v},
+    h('div', {class:'hd'}, h('span', {class:'ic'}, icon(L.ic, 26, 2.2)), h('div', {}, h('b', {}, L.title), sub ? h('small', {}, sub) : null)),
+    h('div', {class:'bd'},
+      h('div', {class:'url'}, h('small', {}, '검사한 주소'), h('b', {}, defang(hostOf(r.input))), h('div', {class:'mono'}, defang(r.input))),
+      moved ? h('div', {class:'dest'}, '실제 목적지 → ', h('span', {class:'mono'}, defang(r.final_url))) : null,
+      r.reasons && r.reasons.length ? h('ul', {}, r.reasons.slice(0, 4).map(x => h('li', {}, x.text))) : null,
+      h('div', {class:'say'}, L.say),
+      reportBox(r, v)));
+}
+
+const f = document.getElementById('f'), txt = document.getElementById('txt'), go = document.getElementById('go');
+const out = document.getElementById('out'), err = document.getElementById('err');
+document.getElementById('paste').onclick = async () => {
+  try { txt.value = await navigator.clipboard.readText(); txt.focus(); }
+  catch(e) { err.textContent = '붙여넣기 권한이 없어요. 입력 칸을 길게 눌러 붙여 넣어 주세요.'; }
+};
+f.onsubmit = async e => {
+  e.preventDefault(); err.textContent = ''; out.replaceChildren();
+  go.disabled = true; go.replaceChildren(h('span', {class:'spin', 'aria-hidden':'true'}), '검사하는 중');
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const res = await fetch((await apiBase()) + '/api/check-text', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text: txt.value}), signal: ctl.signal});
+    const j = await res.json();
+    if (!res.ok) err.textContent = j.detail === '링크를 찾지 못했습니다' ? '링크를 찾지 못했어요. http로 시작하는 주소나 naver.me/… 같은 주소를 넣어 주세요.' : (j.detail || '검사하지 못했어요.');
+    else { out.append(...j.results.map(card)); out.firstChild?.scrollIntoView({behavior:'smooth', block:'start'}); }
+  } catch(e2) {
+    err.textContent = '검사 서버에 연결하지 못했어요. 시연 서버가 꺼져 있을 수 있어요.';
+  } finally {
+    clearTimeout(timer); go.disabled = false; go.textContent = '검사하기';
+  }
+};
+</script>
+</body>
+</html>
